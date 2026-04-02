@@ -1,17 +1,26 @@
-const jwt = require("jsonwebtoken");
+//const jwt = require("jsonwebtoken");
 
-module.exports = (req, res, next) => {
-  const token = req.header("Authorization");
+const authMiddleware = (req, res, next) => {
+    try {
+        const authHeader = req.headers.authorization;
 
-  if (!token) {
-    return res.status(401).json({ message: "No token" });
-  }
+        if (!authHeader) {
+            return res.status(401).json({ message: "No token" });
+        }
 
-  try {
-    const decoded = jwt.verify(token, "secret");
-    req.user = decoded;
-    next();
-  } catch (err) {
-    res.status(401).json({ message: "Invalid token" });
-  }
+        const token = authHeader.split(" ")[1];
+
+        if (!token) {
+            return res.status(401).json({ message: "Invalid token format" });
+        }
+
+        // TEMP (since you're using dummy login)
+        req.user = { id: "123" };
+
+        next();
+    } catch (error) {
+        res.status(401).json({ message: "Auth failed" });
+    }
 };
+
+module.exports = authMiddleware; 
