@@ -3,6 +3,7 @@ const Submission = require("../models/Submission");
 // ➤ Submit Answer
 exports.submitAnswer = async (req, res) => {
     try {
+         console.log("BODY:", req.body);
         const { userId, questionId, answer } = req.body;
 
         const submission = await Submission.create({

@@ -15,7 +15,7 @@ const authMiddleware = (req, res, next) => {
         }
 
         // TEMP (since you're using dummy login)
-        req.user = { id: "123" };
+        req.user = { id: "507f1f77bcf86cd799439011" };
 
         next();
     } catch (error) {
