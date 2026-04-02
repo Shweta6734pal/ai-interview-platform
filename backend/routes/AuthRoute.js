@@ -1,12 +1,14 @@
 const express = require("express");
 const router = express.Router();
+const jwt = require("jsonwebtoken");
 
-const { registerUser, loginUser } = require("../controllers/AuthController");
+// LOGIN API
+router.post("/login", (req, res) => {
+  const user = { id: "123" }; // dummy user
 
-// Register
-router.post("/register", registerUser);
+  const token = jwt.sign(user, "secret");
 
-// Login
-router.post("/login", loginUser);
+  res.json({ token });
+});
 
 module.exports = router;
