@@ -11,9 +11,9 @@ const {
 const auth = require("../middleware/AuthMiddleware");
 
 // Routes
-router.post("/start", auth, startInterview);
-router.get("/:id/question", auth, getCurrentQuestion);
-router.post("/:id/answer", auth, submitAnswer);
-router.post("/:id/end", auth, endInterview);
+router.post("/start", startInterview);
+router.get("/:id/question", getCurrentQuestion);
+router.post("/:id/answer", submitAnswer);
+router.post("/:id/end",endInterview);
 
 module.exports = router;
