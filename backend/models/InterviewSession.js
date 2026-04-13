@@ -9,6 +9,7 @@ const answerSchema = new mongoose.Schema({
   correctAnswer: String,
   userAnswer: String,
   score: Number,
+  feedback: String,
 });
 
 const interviewSessionSchema = new mongoose.Schema({
@@ -36,6 +37,6 @@ const interviewSessionSchema = new mongoose.Schema({
     type: Number,
     default: 0,
   },
-});
+}, { timestamps: true });
 
 module.exports = mongoose.model("InterviewSession", interviewSessionSchema);

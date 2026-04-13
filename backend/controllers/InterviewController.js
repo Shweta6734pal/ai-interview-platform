@@ -130,3 +130,96 @@ exports.endInterview = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
+
+// 5. DASHBOARD SUMMARY
+exports.getDashboardSummary = async (req, res) => {
+  try {
+    const sessions = await InterviewSession.find()
+      .populate("questions", "topic difficulty")
+      .sort({ createdAt: -1, _id: -1 });
+
+    const completedSessions = sessions.filter(
+      (session) => session.status === "completed"
+    );
+
+    const totalSessions = sessions.length;
+    const totalCompleted = completedSessions.length;
+    const totalQuestionsAnswered = completedSessions.reduce(
+      (sum, session) => sum + session.answers.length,
+      0
+    );
+    const totalScore = completedSessions.reduce(
+      (sum, session) => sum + session.score,
+      0
+    );
+    const averageScore = totalCompleted > 0
+      ? Number((totalScore / totalCompleted).toFixed(1))
+      : 0;
+    const averageAccuracy = totalQuestionsAnswered > 0
+      ? Number(((totalScore / (totalQuestionsAnswered * 10)) * 100).toFixed(1))
+      : 0;
+    const bestScore = completedSessions.reduce(
+      (max, session) => Math.max(max, session.score),
+      0
+    );
+
+    const topicBreakdownMap = completedSessions.reduce((acc, session) => {
+      const uniqueTopics = [
+        ...new Set(
+          session.questions
+            .map((question) => question?.topic)
+            .filter(Boolean)
+        ),
+      ];
+
+      uniqueTopics.forEach((topic) => {
+        acc[topic] = (acc[topic] || 0) + 1;
+      });
+
+      return acc;
+    }, {});
+
+    const recentSessions = sessions.slice(0, 6).map((session) => {
+      const answeredQuestions = session.answers.length;
+      const scorePercentage = answeredQuestions > 0
+        ? Number(((session.score / (answeredQuestions * 10)) * 100).toFixed(1))
+        : 0;
+
+      return {
+        id: session._id,
+        status: session.status,
+        score: session.score,
+        totalQuestions: session.questions.length,
+        answeredQuestions,
+        scorePercentage,
+        createdAt: session.createdAt,
+        updatedAt: session.updatedAt,
+        topics: [
+          ...new Set(
+            session.questions
+              .map((question) => question?.topic)
+              .filter(Boolean)
+          ),
+        ],
+      };
+    });
+
+    const topicBreakdown = Object.entries(topicBreakdownMap)
+      .map(([topic, count]) => ({ topic, count }))
+      .sort((a, b) => b.count - a.count);
+
+    res.status(200).json({
+      totalSessions,
+      totalCompleted,
+      totalQuestionsAnswered,
+      averageScore,
+      averageAccuracy,
+      bestScore,
+      topicBreakdown,
+      recentSessions,
+    });
+  } catch (err) {
+    console.error("DASHBOARD SUMMARY ERROR:", err);
+    res.status(500).json({ error: err.message });
+  }
+};
