@@ -5,18 +5,38 @@ const { evaluateAnswer } = require("../utils/Ai");
 // 1. START INTERVIEW
 exports.startInterview = async (req, res) => {
   try {
-    const questions = await Question.find().limit(5);
+    const { topic } = req.body;
+
+    console.log("Selected topic:", topic);
+    console.log("Authenticated user:", req.user);
+
+    if (!topic) {
+      return res.status(400).json({ message: "Topic is required" });
+    }
+
+    const questions = await Question.aggregate([
+      { $match: { topic } },
+      { $sample: { size: 5 } },
+    ]);
+
+    console.log("Questions found:", questions.length);
 
     if (!questions || questions.length === 0) {
-      return res.status(400).json({ message: "No questions available" });
+      return res.status(400).json({
+        message: "No questions available for this topic",
+      });
     }
 
     const session = await InterviewSession.create({
+      userId: req.user.id,
       questions: questions.map((q) => q._id),
       currentQuestionIndex: 0,
       score: 0,
       answers: [],
+      status: "in-progress",
     });
+
+    console.log("Interview session created:", session._id);
 
     res.status(200).json({
       message: "Interview started",
@@ -24,35 +44,60 @@ exports.startInterview = async (req, res) => {
     });
   } catch (err) {
     console.error("START INTERVIEW ERROR:", err);
-    res.status(500).json({ error: err.message });
+
+    res.status(500).json({
+      message: "Failed to start interview",
+      error: err.message,
+    });
   }
 };
 
 // 2. GET CURRENT QUESTION
 exports.getCurrentQuestion = async (req, res) => {
   try {
+    console.log("Fetching question for session:", req.params.id);
+
     const session = await InterviewSession.findById(req.params.id).populate("questions");
 
     if (!session) {
       return res.status(404).json({ message: "Session not found" });
     }
 
+    console.log("Session found:", session._id);
+    console.log("Current question index:", session.currentQuestionIndex);
+    console.log("Total populated questions:", session.questions.length);
+
     const index = session.currentQuestionIndex;
 
     if (index >= session.questions.length) {
-      return res.json({ message: "Interview completed" });
+      return res.status(200).json({ message: "Interview completed" });
     }
 
     const question = session.questions[index];
 
+    if (!question) {
+      return res.status(500).json({
+        message: "Question could not be loaded from session",
+      });
+    }
+
+    console.log("Question loaded:", question._id, question.topic, question.difficulty);
+
     res.status(200).json({
-      questionId: question._id,
-      questionText: question.title,
-      description: question.description || "",
+      question: {
+        _id: question._id,
+        title: question.title,
+        description: question.description || "",
+        topic: question.topic,
+        difficulty: question.difficulty,
+      },
     });
   } catch (err) {
     console.error("GET QUESTION ERROR:", err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({
+      message: "Failed to load current question",
+      error: err.message,
+    });
   }
 };
 
@@ -78,7 +123,6 @@ exports.submitAnswer = async (req, res) => {
     }
 
     const question = session.questions[index];
-
     const aiResult = await evaluateAnswer(question.title, answer);
 
     session.answers.push({
@@ -97,6 +141,7 @@ exports.submitAnswer = async (req, res) => {
     res.status(200).json({
       message: "Answer submitted",
       score: aiResult.score,
+      feedback: aiResult.feedback,
       nextQuestionIndex: session.currentQuestionIndex,
     });
   } catch (err) {
@@ -108,23 +153,41 @@ exports.submitAnswer = async (req, res) => {
 // 4. END INTERVIEW
 exports.endInterview = async (req, res) => {
   try {
-    const session = await InterviewSession.findById(req.params.id);
+    const session = await InterviewSession.findById(req.params.id)
+      .populate("questions");
 
     if (!session) {
       return res.status(404).json({ message: "Session not found" });
     }
 
     session.status = "completed";
-
     await session.save();
 
-    res.status(200).json({
-  message: "Interview ended",
-  totalScore: session.score,
-  totalQuestions: session.questions.length,
-  answers: session.answers,
-});
+    const totalQuestions = session.questions.length;
+    const answeredQuestions = session.answers.length;
 
+    const accuracy =
+      answeredQuestions > 0
+        ? Number(((session.score / (answeredQuestions * 10)) * 100).toFixed(1))
+        : 0;
+
+    const overallFeedback =
+      accuracy >= 80
+        ? "Excellent performance. You showed strong understanding and consistency."
+        : accuracy >= 60
+        ? "Good job. You have a solid base, but there is room to improve depth and clarity."
+        : "Decent attempt. Focus more on fundamentals and structured explanations.";
+
+    res.status(200).json({
+      message: "Interview ended",
+      totalScore: session.score,
+      totalQuestions,
+      answeredQuestions,
+      accuracy,
+      overallFeedback,
+      answers: session.answers,
+      completedAt: session.updatedAt,
+    });
   } catch (err) {
     console.error("END INTERVIEW ERROR:", err);
     res.status(500).json({ error: err.message });
@@ -134,7 +197,7 @@ exports.endInterview = async (req, res) => {
 // 5. DASHBOARD SUMMARY
 exports.getDashboardSummary = async (req, res) => {
   try {
-    const sessions = await InterviewSession.find()
+    const sessions = await InterviewSession.find({ userId: req.user.id })
       .populate("questions", "topic difficulty")
       .sort({ createdAt: -1, _id: -1 });
 
@@ -144,49 +207,85 @@ exports.getDashboardSummary = async (req, res) => {
 
     const totalSessions = sessions.length;
     const totalCompleted = completedSessions.length;
+
     const totalQuestionsAnswered = completedSessions.reduce(
       (sum, session) => sum + session.answers.length,
       0
     );
+
     const totalScore = completedSessions.reduce(
       (sum, session) => sum + session.score,
       0
     );
-    const averageScore = totalCompleted > 0
-      ? Number((totalScore / totalCompleted).toFixed(1))
-      : 0;
-    const averageAccuracy = totalQuestionsAnswered > 0
-      ? Number(((totalScore / (totalQuestionsAnswered * 10)) * 100).toFixed(1))
-      : 0;
+
+    const averageScore =
+      totalCompleted > 0 ? Number((totalScore / totalCompleted).toFixed(1)) : 0;
+
+    const averageAccuracy =
+      totalQuestionsAnswered > 0
+        ? Number(((totalScore / (totalQuestionsAnswered * 10)) * 100).toFixed(1))
+        : 0;
+
     const bestScore = completedSessions.reduce(
       (max, session) => Math.max(max, session.score),
       0
     );
 
-    const topicBreakdownMap = completedSessions.reduce((acc, session) => {
-      const uniqueTopics = [
+    const topicBreakdownMap = {};
+    const weakTopicMap = {};
+
+    completedSessions.forEach((session) => {
+      const sessionTopics = [
         ...new Set(
-          session.questions
-            .map((question) => question?.topic)
-            .filter(Boolean)
+          session.questions.map((question) => question?.topic).filter(Boolean)
         ),
       ];
 
-      uniqueTopics.forEach((topic) => {
-        acc[topic] = (acc[topic] || 0) + 1;
-      });
-
-      return acc;
-    }, {});
-
-    const recentSessions = sessions.slice(0, 6).map((session) => {
       const answeredQuestions = session.answers.length;
-      const scorePercentage = answeredQuestions > 0
-        ? Number(((session.score / (answeredQuestions * 10)) * 100).toFixed(1))
-        : 0;
+      const sessionAccuracy =
+        answeredQuestions > 0
+          ? (session.score / (answeredQuestions * 10)) * 100
+          : 0;
+
+      sessionTopics.forEach((topic) => {
+        topicBreakdownMap[topic] = (topicBreakdownMap[topic] || 0) + 1;
+
+        if (!weakTopicMap[topic]) {
+          weakTopicMap[topic] = {
+            topic,
+            attempts: 0,
+            totalAccuracy: 0,
+          };
+        }
+
+        weakTopicMap[topic].attempts += 1;
+        weakTopicMap[topic].totalAccuracy += sessionAccuracy;
+      });
+    });
+
+    const topicBreakdown = Object.entries(topicBreakdownMap)
+      .map(([topic, count]) => ({ topic, count }))
+      .sort((a, b) => b.count - a.count);
+
+    const weakTopics = Object.values(weakTopicMap)
+      .map((item) => ({
+        topic: item.topic,
+        attempts: item.attempts,
+        averageAccuracy: Number((item.totalAccuracy / item.attempts).toFixed(1)),
+      }))
+      .sort((a, b) => a.averageAccuracy - b.averageAccuracy)
+      .slice(0, 5);
+
+    const recentSessions = sessions.slice(0, 15).map((session, index) => {
+      const answeredQuestions = session.answers.length;
+      const scorePercentage =
+        answeredQuestions > 0
+          ? Number(((session.score / (answeredQuestions * 10)) * 100).toFixed(1))
+          : 0;
 
       return {
         id: session._id,
+        attemptNumber: totalSessions - index,
         status: session.status,
         score: session.score,
         totalQuestions: session.questions.length,
@@ -196,17 +295,11 @@ exports.getDashboardSummary = async (req, res) => {
         updatedAt: session.updatedAt,
         topics: [
           ...new Set(
-            session.questions
-              .map((question) => question?.topic)
-              .filter(Boolean)
+            session.questions.map((question) => question?.topic).filter(Boolean)
           ),
         ],
       };
     });
-
-    const topicBreakdown = Object.entries(topicBreakdownMap)
-      .map(([topic, count]) => ({ topic, count }))
-      .sort((a, b) => b.count - a.count);
 
     res.status(200).json({
       totalSessions,
@@ -216,6 +309,7 @@ exports.getDashboardSummary = async (req, res) => {
       averageAccuracy,
       bestScore,
       topicBreakdown,
+      weakTopics,
       recentSessions,
     });
   } catch (err) {

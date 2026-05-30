@@ -2,14 +2,13 @@ const express = require("express");
 const router = express.Router();
 
 const {
-    addQuestion,
-    getQuestions
+  addQuestion,
+  getQuestions,
+  getQuestionById,
 } = require("../controllers/QuestionController");
 
-// Add Question
 router.post("/", addQuestion);
-
-// Get Questions (all or filtered)
 router.get("/", getQuestions);
+router.get("/:id", getQuestionById);
 
 module.exports = router;
