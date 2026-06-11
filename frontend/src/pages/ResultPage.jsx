@@ -225,6 +225,32 @@ const styles = {
     background: "linear-gradient(135deg, #eff6ff, #ecfeff)",
     border: "1px solid #dbeafe",
   },
+  rubricGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    gap: "10px",
+    marginTop: "8px",
+  },
+  rubricItem: {
+    padding: "12px",
+    borderRadius: "16px",
+    background: "#f8fafc",
+    border: "1px solid #e2e8f0",
+  },
+  rubricLabel: {
+    margin: "0 0 6px",
+    color: "#64748b",
+    fontSize: "12px",
+    fontWeight: 800,
+    textTransform: "uppercase",
+    letterSpacing: "0.6px",
+  },
+  rubricScore: {
+    margin: 0,
+    color: "#0f172a",
+    fontSize: "18px",
+    fontWeight: 800,
+  },
   actions: {
     display: "flex",
     gap: "12px",
@@ -293,6 +319,40 @@ const getScoreStyle = (score) => {
     background: "linear-gradient(135deg, #fee2e2, #fecaca)",
     color: "#b91c1c",
   };
+};
+
+const rubricLabels = {
+  theory: [
+    ["correctness", "Correctness", 4],
+    ["depth", "Depth", 2],
+    ["clarity", "Clarity", 2],
+    ["examples", "Examples", 1],
+    ["completeness", "Completeness", 1],
+  ],
+  coding: [
+    ["correctness", "Correctness", 4],
+    ["algorithm", "Algorithm", 2],
+    ["complexity", "Complexity", 2],
+    ["codeQuality", "Code Quality", 1],
+    ["explanation", "Explanation", 1],
+  ],
+};
+
+const getRubricItems = (answer) => {
+  if (!answer?.rubric) {
+    return [];
+  }
+
+  const rubricType = answer.rubricType === "coding" ? "coding" : "theory";
+
+  return rubricLabels[rubricType]
+    .filter(([key]) => answer.rubric[key] !== undefined && answer.rubric[key] !== null)
+    .map(([key, label, max]) => ({
+      key,
+      label,
+      max,
+      value: answer.rubric[key],
+    }));
 };
 
 export default function ResultPage() {
@@ -462,6 +522,7 @@ export default function ResultPage() {
             ) : (
               answers.map((ans, idx) => {
                 const scoreStyle = getScoreStyle(ans.score ?? 0);
+                const rubricItems = getRubricItems(ans);
 
                 return (
                   <div key={idx} style={styles.answerCard}>
@@ -484,6 +545,22 @@ export default function ResultPage() {
                     <p style={styles.answerText}>
                       {ans.userAnswer || "No answer submitted."}
                     </p>
+
+                    {rubricItems.length > 0 && (
+                      <>
+                        <p style={styles.sectionLabel}>Rubric Breakdown</p>
+                        <div style={styles.rubricGrid}>
+                          {rubricItems.map((item) => (
+                            <div key={item.key} style={styles.rubricItem}>
+                              <p style={styles.rubricLabel}>{item.label}</p>
+                              <p style={styles.rubricScore}>
+                                {item.value}/{item.max}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    )}
 
                     <p style={styles.sectionLabel}>AI Feedback</p>
                     <div style={styles.feedbackBox}>

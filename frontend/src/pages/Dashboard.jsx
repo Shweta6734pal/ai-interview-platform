@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getDashboardSummary } from "../services/api";
+import { getDashboardSummary } from "../services/Api";
 import Navbar from "../components/Navbar";
 
 const styles = {
@@ -301,7 +301,7 @@ const Dashboard = () => {
       try {
         const res = await getDashboardSummary();
         setStats(res.data);
-      } catch (err) {
+      } catch {
         setError("Failed to load dashboard data.");
       } finally {
         setLoading(false);
@@ -409,7 +409,7 @@ const Dashboard = () => {
                 <div style={styles.card}>
                   <h2 style={styles.cardTitle}>Topic Breakdown</h2>
                   <p style={styles.cardText}>
-                    These are the subjects you’ve practiced most across completed sessions.
+                    These are the subjects you have practiced most across completed sessions.
                   </p>
 
                   {stats.topicBreakdown?.length > 0 ? (

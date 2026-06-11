@@ -11,14 +11,14 @@ const ProtectedRoute = ({ children }) => {
 
   try {
     const payload = JSON.parse(atob(token.split(".")[1]));
-    const isExpired = payload.exp * 1000 < Date.now();
+    const isExpired = payload?.exp * 1000 <= Date.now();
 
-    if (isExpired) {
+    if (!payload?.id || !payload?.exp || isExpired) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
       return <Navigate to="/login" replace state={{ from: location }} />;
     }
-  } catch (error) {
+  } catch {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     return <Navigate to="/login" replace state={{ from: location }} />;

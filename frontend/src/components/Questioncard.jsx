@@ -1,67 +1,4 @@
-const getTopicColor = (topic) => {
-  switch (topic?.toLowerCase()) {
-    case "dsa":
-      return {
-        bg: "linear-gradient(135deg, #dbeafe, #bfdbfe)",
-        text: "#1d4ed8",
-      };
-    case "oops":
-      return {
-        bg: "linear-gradient(135deg, #dcfce7, #bbf7d0)",
-        text: "#15803d",
-      };
-    case "dbms":
-      return {
-        bg: "linear-gradient(135deg, #fef3c7, #fde68a)",
-        text: "#b45309",
-      };
-    case "os":
-      return {
-        bg: "linear-gradient(135deg, #fee2e2, #fecaca)",
-        text: "#b91c1c",
-      };
-    case "cn":
-      return {
-        bg: "linear-gradient(135deg, #cffafe, #a5f3fc)",
-        text: "#0f766e",
-      };
-    case "system design":
-      return {
-        bg: "linear-gradient(135deg, #ede9fe, #ddd6fe)",
-        text: "#6d28d9",
-      };
-    default:
-      return {
-        bg: "linear-gradient(135deg, #e2e8f0, #cbd5e1)",
-        text: "#475569",
-      };
-  }
-};
-
-const getDifficultyColor = (difficulty) => {
-  switch (difficulty?.toLowerCase()) {
-    case "easy":
-      return {
-        bg: "linear-gradient(135deg, #dcfce7, #bbf7d0)",
-        text: "#15803d",
-      };
-    case "medium":
-      return {
-        bg: "linear-gradient(135deg, #fef3c7, #fde68a)",
-        text: "#b45309",
-      };
-    case "hard":
-      return {
-        bg: "linear-gradient(135deg, #fee2e2, #fecaca)",
-        text: "#b91c1c",
-      };
-    default:
-      return {
-        bg: "linear-gradient(135deg, #e2e8f0, #cbd5e1)",
-        text: "#475569",
-      };
-  }
-};
+import { getDifficultyColor, getTopicColor } from "../utils/interviewConfig";
 
 const styles = {
   card: {
@@ -116,6 +53,67 @@ const styles = {
     fontSize: "15px",
     lineHeight: 1.8,
   },
+  section: {
+    marginTop: "22px",
+    paddingTop: "18px",
+    borderTop: "1px solid #e2e8f0",
+  },
+  sectionTitle: {
+    margin: "0 0 12px",
+    color: "#0f172a",
+    fontSize: "15px",
+    fontWeight: 800,
+  },
+  exampleList: {
+    display: "grid",
+    gap: "12px",
+  },
+  exampleCard: {
+    padding: "14px",
+    borderRadius: "16px",
+    background: "#f8fafc",
+    border: "1px solid #e2e8f0",
+  },
+  codeLine: {
+    margin: "8px 0 0",
+    padding: "10px 12px",
+    borderRadius: "12px",
+    background: "#0f172a",
+    color: "#e2e8f0",
+    fontFamily: "'Fira Code', Consolas, monospace",
+    fontSize: "13px",
+    lineHeight: 1.6,
+    whiteSpace: "pre-wrap",
+    overflowWrap: "anywhere",
+  },
+  label: {
+    margin: "0 0 4px",
+    color: "#334155",
+    fontSize: "13px",
+    fontWeight: 800,
+  },
+  explanation: {
+    margin: "10px 0 0",
+    color: "#475569",
+    fontSize: "14px",
+    lineHeight: 1.7,
+  },
+  constraints: {
+    margin: 0,
+    paddingLeft: "18px",
+    color: "#475569",
+    fontSize: "14px",
+    lineHeight: 1.8,
+  },
+  complexity: {
+    display: "inline-block",
+    padding: "10px 12px",
+    borderRadius: "14px",
+    background: "linear-gradient(135deg, #ecfeff, #dbeafe)",
+    color: "#0f172a",
+    fontSize: "14px",
+    fontWeight: 700,
+  },
 };
 
 const QuestionCard = ({
@@ -126,6 +124,9 @@ const QuestionCard = ({
   company = "PrepPilot AI",
   questionText,
   description,
+  examples = [],
+  constraints = [],
+  expectedComplexity = "",
 }) => {
   const topicColor = getTopicColor(topic);
   const difficultyColor = getDifficultyColor(difficulty);
@@ -178,6 +179,54 @@ const QuestionCard = ({
       <h2 style={styles.title}>{questionText}</h2>
 
       {description && <p style={styles.description}>{description}</p>}
+
+      {examples.length > 0 && (
+        <div style={styles.section}>
+          <h3 style={styles.sectionTitle}>Examples</h3>
+
+          <div style={styles.exampleList}>
+            {examples.map((example, index) => (
+              <div key={`${example.input}-${index}`} style={styles.exampleCard}>
+                {example.input && (
+                  <>
+                    <p style={styles.label}>Input</p>
+                    <pre style={styles.codeLine}>{example.input}</pre>
+                  </>
+                )}
+
+                {example.output && (
+                  <>
+                    <p style={{ ...styles.label, marginTop: "12px" }}>Output</p>
+                    <pre style={styles.codeLine}>{example.output}</pre>
+                  </>
+                )}
+
+                {example.explanation && (
+                  <p style={styles.explanation}>{example.explanation}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {constraints.length > 0 && (
+        <div style={styles.section}>
+          <h3 style={styles.sectionTitle}>Constraints</h3>
+          <ul style={styles.constraints}>
+            {constraints.map((constraint, index) => (
+              <li key={`${constraint}-${index}`}>{constraint}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {expectedComplexity && (
+        <div style={styles.section}>
+          <h3 style={styles.sectionTitle}>Expected Complexity</h3>
+          <span style={styles.complexity}>{expectedComplexity}</span>
+        </div>
+      )}
     </div>
   );
 };

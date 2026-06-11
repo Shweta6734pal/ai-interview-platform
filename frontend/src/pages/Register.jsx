@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { registerUser } from "../services/api";
+import { registerUser } from "../services/Api";
 
 const styles = {
   page: {
@@ -407,8 +407,8 @@ const Register = () => {
           </div>
 
           <div style={styles.quote}>
-            “The goal is not just to answer more questions. The goal is to explain
-            better, think faster, and improve every round.”
+            "The goal is not just to answer more questions. The goal is to explain
+            better, think faster, and improve every round."
           </div>
         </div>
 

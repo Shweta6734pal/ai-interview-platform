@@ -20,6 +20,23 @@ const questionSchema = new mongoose.Schema(
       enum: ["easy", "medium", "hard"],
       default: "easy",
     },
+    type: {
+      type: String,
+      enum: ["theory", "coding"],
+      default: "theory",
+    },
+    examples: [
+      {
+        input: String,
+        output: String,
+        explanation: String,
+      },
+    ],
+    constraints: [String],
+    expectedComplexity: {
+      type: String,
+      default: "",
+    },
   },
   { timestamps: true }
 );

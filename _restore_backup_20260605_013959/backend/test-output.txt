@@ -1,0 +1,252 @@
+﻿
+> backend@1.0.0 test
+> jest --runInBand
+
+  console.log
+    Γùç injecting env (3) from .env // tip: Γîÿ override existing { override: true }
+
+      at _log (node_modules/dotenv/lib/main.js:131:11)
+
+  console.error
+    AUTH ERROR: jwt malformed
+
+    [0m [90m 27 |[39m     next()[33m;[39m
+     [90m 28 |[39m   } [36mcatch[39m (error) {
+    [31m[1m>[22m[39m[90m 29 |[39m     console[33m.[39merror([32m"AUTH ERROR:"[39m[33m,[39m error[33m.[39mmessage)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 30 |[39m
+     [90m 31 |[39m     [36mreturn[39m res[33m.[39mstatus([35m401[39m)[33m.[39mjson({
+     [90m 32 |[39m       message[33m:[39m [32m"Invalid or expired token"[39m[33m,[39m[0m
+
+      at error (middleware/AuthMiddleware.js:29:13)
+      at Layer.handleRequest (node_modules/router/lib/layer.js:152:17)
+      at next (node_modules/router/lib/route.js:157:13)
+      at Route.dispatch (node_modules/router/lib/route.js:117:3)
+      at handle (node_modules/router/index.js:435:11)
+      at Layer.handleRequest (node_modules/router/lib/layer.js:152:17)
+      at node_modules/router/index.js:295:15
+      at param (node_modules/router/index.js:600:14)
+      at param (node_modules/router/index.js:610:14)
+      at processParams (node_modules/router/index.js:664:3)
+      at next (node_modules/router/index.js:291:5)
+      at router.handle (node_modules/router/index.js:186:3)
+      at router (node_modules/router/index.js:60:12)
+      at Layer.handleRequest (node_modules/router/lib/layer.js:152:17)
+      at trimPrefix (node_modules/router/index.js:342:13)
+      at node_modules/router/index.js:297:9
+      at processParams (node_modules/router/index.js:582:12)
+      at next (node_modules/router/index.js:291:5)
+      at internalNext (node_modules/helmet/index.cjs:531:6)
+      at xXssProtectionMiddleware (node_modules/helmet/index.cjs:311:3)
+      at internalNext (node_modules/helmet/index.cjs:529:6)
+      at xPoweredByMiddleware (node_modules/helmet/index.cjs:304:3)
+      at internalNext (node_modules/helmet/index.cjs:529:6)
+      at xPermittedCrossDomainPoliciesMiddleware (node_modules/helmet/index.cjs:297:3)
+      at internalNext (node_modules/helmet/index.cjs:529:6)
+      at xFrameOptionsMiddleware (node_modules/helmet/index.cjs:281:3)
+      at internalNext (node_modules/helmet/index.cjs:529:6)
+      at xDownloadOptionsMiddleware (node_modules/helmet/index.cjs:261:3)
+      at internalNext (node_modules/helmet/index.cjs:529:6)
+      at xDnsPrefetchControlMiddleware (node_modules/helmet/index.cjs:254:3)
+      at internalNext (node_modules/helmet/index.cjs:529:6)
+      at xContentTypeOptionsMiddleware (node_modules/helmet/index.cjs:246:3)
+      at internalNext (node_modules/helmet/index.cjs:529:6)
+      at strictTransportSecurityMiddleware (node_modules/helmet/index.cjs:239:3)
+      at internalNext (node_modules/helmet/index.cjs:529:6)
+      at referrerPolicyMiddleware (node_modules/helmet/index.cjs:207:3)
+      at internalNext (node_modules/helmet/index.cjs:529:6)
+      at originAgentClusterMiddleware (node_modules/helmet/index.cjs:182:3)
+      at internalNext (node_modules/helmet/index.cjs:529:6)
+      at crossOriginResourcePolicyMiddleware (node_modules/helmet/index.cjs:175:3)
+      at internalNext (node_modules/helmet/index.cjs:529:6)
+      at crossOriginOpenerPolicyMiddleware (node_modules/helmet/index.cjs:159:3)
+      at internalNext (node_modules/helmet/index.cjs:529:6)
+      at contentSecurityPolicyMiddleware (node_modules/helmet/index.cjs:124:4)
+      at internalNext (node_modules/helmet/index.cjs:529:6)
+      at helmetMiddleware (node_modules/helmet/index.cjs:533:6)
+      at Layer.handleRequest (node_modules/router/lib/layer.js:152:17)
+      at trimPrefix (node_modules/router/index.js:342:13)
+      at node_modules/router/index.js:297:9
+      at processParams (node_modules/router/index.js:582:12)
+      at next (node_modules/router/index.js:291:5)
+      at node_modules/express-rate-limit/dist/index.cjs:999:7
+      at node_modules/express-rate-limit/dist/index.cjs:854:5
+
+  console.log
+    Selected topic: DBMS
+
+      at log (controllers/InterviewController.js:53:33)
+
+  console.log
+    Authenticated user: { id: '6a209254c9c69cb133676de6' }
+
+      at log (controllers/InterviewController.js:54:33)
+
+  console.log
+    Questions found: 5
+
+      at log (controllers/InterviewController.js:63:33)
+
+  console.log
+    Interview session created: new ObjectId('6a209254c9c69cb133676de8')
+
+      at log (controllers/InterviewController.js:80:33)
+
+  console.log
+    Selected topic: DBMS
+
+      at log (controllers/InterviewController.js:53:33)
+
+  console.log
+    Authenticated user: { id: '6a209254c9c69cb133676df4' }
+
+      at log (controllers/InterviewController.js:54:33)
+
+  console.log
+    Questions found: 2
+
+      at log (controllers/InterviewController.js:63:33)
+
+  console.log
+    Fetching question for session: 6a209254c9c69cb133676dfc
+
+      at log (controllers/InterviewController.js:100:33)
+
+  console.log
+    Session found: new ObjectId('6a209254c9c69cb133676dfc')
+
+      at log (controllers/InterviewController.js:108:33)
+
+  console.log
+    Current question index: 0
+
+      at log (controllers/InterviewController.js:109:33)
+
+  console.log
+    Total populated questions: 1
+
+      at log (controllers/InterviewController.js:110:33)
+
+  console.log
+    Question loaded: new ObjectId('6a209254c9c69cb133676dfa') DBMS easy
+
+      at log (controllers/InterviewController.js:126:33)
+
+  console.log
+    Fetching question for session: 6a209254c9c69cb133676e07
+
+      at log (controllers/InterviewController.js:100:33)
+
+  console.log
+    Fetching question for session: 6a209254c9c69cb133676e10
+
+      at log (controllers/InterviewController.js:100:33)
+
+  console.log
+    Session found: new ObjectId('6a209254c9c69cb133676e10')
+
+      at log (controllers/InterviewController.js:108:33)
+
+  console.log
+    Current question index: 1
+
+      at log (controllers/InterviewController.js:109:33)
+
+  console.log
+    Total populated questions: 1
+
+      at log (controllers/InterviewController.js:110:33)
+
+  console.log
+    Fetching question for session: not-a-valid-id
+
+      at log (controllers/InterviewController.js:100:33)
+
+  console.log
+    Selected topic: DSA
+
+      at log (controllers/InterviewController.js:53:33)
+
+  console.log
+    Authenticated user: { id: '6a209254c9c69cb133676e6a' }
+
+      at log (controllers/InterviewController.js:54:33)
+
+  console.log
+    Questions found: 3
+
+      at log (controllers/InterviewController.js:63:33)
+
+  console.log
+    Interview session created: new ObjectId('6a209254c9c69cb133676e6e')
+
+      at log (controllers/InterviewController.js:80:33)
+
+  console.log
+    Fetching question for session: 6a209254c9c69cb133676e77
+
+      at log (controllers/InterviewController.js:100:33)
+
+  console.log
+    Session found: new ObjectId('6a209254c9c69cb133676e77')
+
+      at log (controllers/InterviewController.js:108:33)
+
+  console.log
+    Current question index: 0
+
+      at log (controllers/InterviewController.js:109:33)
+
+  console.log
+    Total populated questions: 1
+
+      at log (controllers/InterviewController.js:110:33)
+
+  console.log
+    Question loaded: new ObjectId('6a209254c9c69cb133676e74') DSA easy
+
+      at log (controllers/InterviewController.js:126:33)
+
+node.exe : PASS tests/backend.test.js
+At line:1 char:1
++ & "C:\nvm4w\nodejs/node.exe" "C:\nvm4w\nodejs/node_modules/npm/bin/np ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PASS tests/backend.test.js:String 
+   ) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  Auth API
+    ΓêÜ 1. registers a new user successfully (192 ms)
+    ΓêÜ 2. rejects registration with missing fields (13 ms)
+    ΓêÜ 3. rejects registration with short password (10 ms)
+    ΓêÜ 4. rejects duplicate email registration (17 ms)
+    ΓêÜ 5. logs in valid user and returns token (186 ms)
+    ΓêÜ 6. rejects login with wrong password (170 ms)
+    ΓêÜ 7. rejects login with missing fields (8 ms)
+  Protected Interview API
+    ΓêÜ 8. rejects protected route without token (9 ms)
+    ΓêÜ 9. rejects protected route with bad token (22 ms)
+    ΓêÜ 10. starts interview successfully when enough questions exist (46 ms)
+    ΓêÜ 11. rejects start interview when topic is missing (10 ms)
+    ΓêÜ 12. rejects start interview when not enough questions exist (22 ms)
+    ΓêÜ 13. gets current question for session owner (34 ms)
+    ΓêÜ 14. prevents user from accessing another user's session (18 ms)
+    ΓêÜ 15. returns completed message when all questions are answered (22 ms)
+    ΓêÜ 16. submits answer successfully (30 ms)
+    ΓêÜ 17. rejects empty answer submission (15 ms)
+    ΓêÜ 18. ends interview successfully (27 ms)
+    ΓêÜ 19. prevents user from ending another user's session (16 ms)
+    ΓêÜ 20. dashboard returns only current user's sessions (24 ms)
+    ΓêÜ 21. rejects malformed session id when getting current question (12 ms)
+    ΓêÜ 22. rejects answer submission after interview is already completed (18 
+ms)
+    ΓêÜ 23. starts DSA interview with exactly 3 questions (29 ms)
+    ΓêÜ 24. returned coding question includes examples, constraints, and 
+expected complexity (25 ms)
+    ΓêÜ 25. dashboard ignores in-progress sessions in completed metrics (23 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       25 passed, 25 total
+Snapshots:   0 total
+Time:        4.537 s, estimated 5 s
+Ran all test suites.

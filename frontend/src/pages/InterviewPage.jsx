@@ -1,51 +1,15 @@
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import CodeEditor from "../components/CodeEditor";
 import Navbar from "../components/Navbar";
 import QuestionCard from "../components/Questioncard";
+import { TOPIC_OPTIONS, getRoundSettings } from "../utils/interviewConfig";
 import {
   startInterview,
   getCurrentQuestion,
   submitAnswer,
   endInterview,
-} from "../services/api";
-
-const topicOptions = [
-  {
-    value: "DSA",
-    title: "DSA",
-    subtitle: "Problem solving, patterns, complexity, and coding logic.",
-    color: "linear-gradient(135deg, #dbeafe, #bfdbfe)",
-    accent: "#1d4ed8",
-  },
-  {
-    value: "OOPS",
-    title: "OOPS",
-    subtitle: "Core object-oriented design, principles, and examples.",
-    color: "linear-gradient(135deg, #dcfce7, #bbf7d0)",
-    accent: "#15803d",
-  },
-  {
-    value: "DBMS",
-    title: "DBMS",
-    subtitle: "Normalization, SQL concepts, transactions, and indexing.",
-    color: "linear-gradient(135deg, #fef3c7, #fde68a)",
-    accent: "#b45309",
-  },
-  {
-    value: "OS",
-    title: "Operating Systems",
-    subtitle: "Processes, memory, scheduling, concurrency, and deadlocks.",
-    color: "linear-gradient(135deg, #fee2e2, #fecaca)",
-    accent: "#b91c1c",
-  },
-  {
-    value: "CN",
-    title: "Computer Networks",
-    subtitle: "Protocols, layers, routing, TCP/IP, and communication basics.",
-    color: "linear-gradient(135deg, #cffafe, #a5f3fc)",
-    accent: "#0f766e",
-  },
-];
+} from "../services/Api";
 
 const styles = {
   page: {
@@ -197,6 +161,20 @@ const styles = {
     fontSize: "13px",
     lineHeight: 1.65,
     color: "#334155",
+  },
+  topicMeta: {
+    display: "flex",
+    gap: "8px",
+    flexWrap: "wrap",
+    marginTop: "12px",
+  },
+  topicMetaPill: {
+    padding: "6px 9px",
+    borderRadius: "999px",
+    background: "rgba(255,255,255,0.72)",
+    color: "#0f172a",
+    fontSize: "11px",
+    fontWeight: 800,
   },
   helperRow: {
     display: "flex",
@@ -376,13 +354,18 @@ export default function InterviewPage() {
   const [sessionId, setSessionId] = useState(null);
   const [currentQuestion, setCurrentQuestion] = useState(null);
   const [currentAnswer, setCurrentAnswer] = useState("");
+  const [code, setCode] = useState("");
+  const [language, setLanguage] = useState("javascript");
   const [questionIndex, setQuestionIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(1800);
+  const [totalQuestions, setTotalQuestions] = useState(5);
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isEndingDueToTime, setIsEndingDueToTime] = useState(false);
   const [error, setError] = useState("");
 
-  const totalQuestions = 5;
+  const selectedRoundSettings = getRoundSettings(topic);
+  const isCodingQuestion = currentQuestion?.type === "coding";
 
   useEffect(() => {
     const style = document.createElement("style");
@@ -397,6 +380,32 @@ export default function InterviewPage() {
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
 
+  const finishInterview = useCallback(
+    async (id) => {
+      const finalRes = await endInterview(id);
+      navigate("/result", { state: finalRes.data });
+    },
+    [navigate]
+  );
+
+  const fetchQuestion = useCallback(
+    async (id) => {
+      const res = await getCurrentQuestion(id);
+
+      if (res.data.message === "Interview completed") {
+        await finishInterview(id);
+        return;
+      }
+
+      setCurrentQuestion(res.data.question);
+
+      if (res.data.totalQuestions) {
+        setTotalQuestions(res.data.totalQuestions);
+      }
+    },
+    [finishInterview]
+  );
+
   const initInterview = async () => {
     if (!topic) {
       setError("Please select a topic to begin.");
@@ -409,7 +418,16 @@ export default function InterviewPage() {
     try {
       const res = await startInterview(topic);
       const id = res.data.sessionId;
+      const roundSettings = getRoundSettings(topic);
+
       setSessionId(id);
+      setQuestionIndex(0);
+      setTimeLeft(roundSettings.duration);
+      setTotalQuestions(res.data.totalQuestions || roundSettings.totalQuestions);
+      setCurrentAnswer("");
+      setCode("");
+      setCurrentQuestion(null);
+      setIsEndingDueToTime(false);
 
       try {
         await fetchQuestion(id);
@@ -431,20 +449,18 @@ export default function InterviewPage() {
     }
   };
 
-  const fetchQuestion = async (id) => {
-    const res = await getCurrentQuestion(id);
-
-    if (res.data.message === "Interview completed") {
-      const finalRes = await endInterview(id);
-      navigate("/result", { state: finalRes.data });
+  const handleNext = async () => {
+    if (timeLeft <= 0) {
+      setError("Time is up. Ending interview...");
       return;
     }
 
-    setCurrentQuestion(res.data.question);
-  };
+    if (isCodingQuestion && !code.trim()) {
+      setError("Please write your code before continuing.");
+      return;
+    }
 
-  const handleNext = async () => {
-    if (!currentAnswer.trim()) {
+    if (!isCodingQuestion && !currentAnswer.trim()) {
       setError("Please enter your answer before continuing.");
       return;
     }
@@ -453,12 +469,24 @@ export default function InterviewPage() {
       setIsSubmitting(true);
       setError("");
 
-      const res = await submitAnswer(sessionId, currentAnswer);
+      const finalAnswer = isCodingQuestion
+        ? `
+Language: ${language}
+
+Code:
+${code}
+
+Approach and Complexity:
+${currentAnswer || "Not provided"}
+`
+        : currentAnswer;
+
+      const res = await submitAnswer(sessionId, finalAnswer);
       setCurrentAnswer("");
+      setCode("");
 
       if (res.data.nextQuestionIndex >= totalQuestions) {
-        const finalRes = await endInterview(sessionId);
-        navigate("/result", { state: finalRes.data });
+        await finishInterview(sessionId);
         return;
       }
 
@@ -476,7 +504,7 @@ export default function InterviewPage() {
   };
 
   useEffect(() => {
-    if (!sessionId) return;
+    if (!sessionId || timeLeft <= 0) return;
 
     const timer = setInterval(() => {
       setTimeLeft((prev) => {
@@ -489,7 +517,30 @@ export default function InterviewPage() {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [sessionId]);
+  }, [sessionId, timeLeft]);
+
+  useEffect(() => {
+    if (!sessionId || !currentQuestion || timeLeft > 0 || isEndingDueToTime) {
+      return;
+    }
+
+    const endExpiredInterview = async () => {
+      try {
+        setIsEndingDueToTime(true);
+        setError("Time is up. Ending interview...");
+        await finishInterview(sessionId);
+      } catch (err) {
+        setError(
+          err.response?.data?.message ||
+            err.response?.data?.error ||
+            "Time is up, but failed to end interview."
+        );
+        setIsEndingDueToTime(false);
+      }
+    };
+
+    endExpiredInterview();
+  }, [currentQuestion, finishInterview, isEndingDueToTime, sessionId, timeLeft]);
 
   if (!sessionId) {
     return (
@@ -517,7 +568,11 @@ export default function InterviewPage() {
 
               <div className="point-grid" style={styles.pointGrid}>
                 <div style={styles.pointCard}>
-                  <h3 style={styles.pointTitle}>5-question interview flow</h3>
+                  <h3 style={styles.pointTitle}>
+                    {topic
+                      ? `${selectedRoundSettings.questionsLabel} interview flow`
+                      : "Topic-based interview flow"}
+                  </h3>
                   <p style={styles.pointText}>
                     Each round gives you a focused set of questions to simulate a real practice session.
                   </p>
@@ -553,13 +608,17 @@ export default function InterviewPage() {
               </p>
 
               <div style={styles.helperRow}>
-                <span style={styles.helperPill}>Timed round</span>
-                <span style={styles.helperPill}>5 questions</span>
+                <span style={styles.helperPill}>
+                  {selectedRoundSettings.timeLabel}
+                </span>
+                <span style={styles.helperPill}>
+                  {selectedRoundSettings.questionsLabel}
+                </span>
                 <span style={styles.helperPill}>AI feedback ready</span>
               </div>
 
               <div className="topic-grid" style={styles.topicGrid}>
-                {topicOptions.map((item) => {
+                {TOPIC_OPTIONS.map((item) => {
                   const isActive = topic === item.value;
 
                   return (
@@ -583,6 +642,13 @@ export default function InterviewPage() {
                         {item.title}
                       </h3>
                       <p style={styles.topicText}>{item.subtitle}</p>
+
+                      <div style={styles.topicMeta}>
+                        <span style={styles.topicMetaPill}>
+                          {item.questionsLabel}
+                        </span>
+                        <span style={styles.topicMetaPill}>{item.timeLabel}</span>
+                      </div>
                     </div>
                   );
                 })}
@@ -597,7 +663,7 @@ export default function InterviewPage() {
                 style={styles.select}
               >
                 <option value="">Select Topic</option>
-                {topicOptions.map((item) => (
+                {TOPIC_OPTIONS.map((item) => (
                   <option key={item.value} value={item.value}>
                     {item.title}
                   </option>
@@ -670,32 +736,67 @@ export default function InterviewPage() {
             company="PrepPilot AI"
             questionText={currentQuestion.title}
             description={currentQuestion.description}
+            examples={currentQuestion.examples}
+            constraints={currentQuestion.constraints}
+            expectedComplexity={currentQuestion.expectedComplexity}
           />
         </div>
 
-        <textarea
-          value={currentAnswer}
-          onChange={(e) => setCurrentAnswer(e.target.value)}
-          placeholder="Write your answer here..."
-          style={styles.textarea}
-          onFocus={(e) => {
-            e.target.style.borderColor = "#60a5fa";
-            e.target.style.boxShadow = "0 0 0 4px rgba(96,165,250,0.12)";
-          }}
-          onBlur={(e) => {
-            e.target.style.borderColor = "#d9e4f2";
-            e.target.style.boxShadow = "0 10px 26px rgba(148,163,184,0.08)";
-          }}
-        />
+        {isCodingQuestion ? (
+          <>
+            <select
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+              style={styles.select}
+            >
+              <option value="javascript">JavaScript</option>
+              <option value="python">Python</option>
+              <option value="java">Java</option>
+              <option value="cpp">C++</option>
+            </select>
+
+            <CodeEditor language={language} value={code} onChange={setCode} />
+
+            <textarea
+              value={currentAnswer}
+              onChange={(e) => setCurrentAnswer(e.target.value)}
+              placeholder="Explain your approach, time complexity, and space complexity..."
+              style={styles.textarea}
+              onFocus={(e) => {
+                e.target.style.borderColor = "#60a5fa";
+                e.target.style.boxShadow = "0 0 0 4px rgba(96,165,250,0.12)";
+              }}
+              onBlur={(e) => {
+                e.target.style.borderColor = "#d9e4f2";
+                e.target.style.boxShadow = "0 10px 26px rgba(148,163,184,0.08)";
+              }}
+            />
+          </>
+        ) : (
+          <textarea
+            value={currentAnswer}
+            onChange={(e) => setCurrentAnswer(e.target.value)}
+            placeholder="Write your answer here..."
+            style={styles.textarea}
+            onFocus={(e) => {
+              e.target.style.borderColor = "#60a5fa";
+              e.target.style.boxShadow = "0 0 0 4px rgba(96,165,250,0.12)";
+            }}
+            onBlur={(e) => {
+              e.target.style.borderColor = "#d9e4f2";
+              e.target.style.boxShadow = "0 10px 26px rgba(148,163,184,0.08)";
+            }}
+          />
+        )}
 
         {error && <div style={styles.error}>{error}</div>}
 
         <button
           onClick={handleNext}
-          disabled={isSubmitting}
+          disabled={isSubmitting || isEndingDueToTime || timeLeft <= 0}
           style={styles.nextButton}
         >
-          {isSubmitting ? "Submitting..." : "Next Question"}
+          {isSubmitting || isEndingDueToTime ? "Submitting..." : "Next Question"}
         </button>
       </div>
     </div>

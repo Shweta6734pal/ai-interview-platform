@@ -1,6 +1,6 @@
 const Submission = require("../models/Submission");
 
-// ➤ Submit Answer
+// Submit Answer
 exports.submitAnswer = async (req, res) => {
     try {
          console.log("BODY:", req.body);
@@ -18,7 +18,7 @@ exports.submitAnswer = async (req, res) => {
     }
 };
 
-// ➤ Get User Submissions
+// Get User Submissions
 exports.getUserSubmissions = async (req, res) => {
     try {
         const { userId } = req.params;

@@ -1,6 +1,49 @@
 const InterviewSession = require("../models/InterviewSession");
 const Question = require("../models/Question");
 const { evaluateAnswer } = require("../utils/Ai");
+const mongoose = require("mongoose");
+
+const getRequiredQuestionCount = (topic) => (topic === "DSA" ? 3 : 5);
+
+const getInterviewQuestions = async (topic) => {
+  if (topic !== "DSA") {
+    return Question.aggregate([{ $match: { topic } }, { $sample: { size: 5 } }]);
+  }
+
+  const questionsByDifficulty = await Promise.all(
+    ["easy", "medium", "hard"].map((difficulty) =>
+      Question.find({ topic, difficulty })
+    )
+  );
+
+  const selectedQuestions = questionsByDifficulty
+    .map((questions) => questions[Math.floor(Math.random() * questions.length)])
+    .filter(Boolean);
+
+  if (selectedQuestions.length >= 3) {
+    return selectedQuestions;
+  }
+
+  const selectedIds = selectedQuestions.map((question) => question._id);
+  const fallbackPool = await Question.find({
+    topic,
+    _id: { $nin: selectedIds },
+  });
+
+  const fallbackQuestions = fallbackPool
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 3 - selectedQuestions.length);
+
+  return [...selectedQuestions, ...fallbackQuestions];
+};
+
+const findUserSession = (sessionId, userId) => {
+  if (!mongoose.Types.ObjectId.isValid(sessionId)) {
+    return null;
+  }
+
+  return InterviewSession.findOne({ _id: sessionId, userId }).populate("questions");
+};
 
 // 1. START INTERVIEW
 exports.startInterview = async (req, res) => {
@@ -14,16 +57,14 @@ exports.startInterview = async (req, res) => {
       return res.status(400).json({ message: "Topic is required" });
     }
 
-    const questions = await Question.aggregate([
-      { $match: { topic } },
-      { $sample: { size: 5 } },
-    ]);
+    const questions = await getInterviewQuestions(topic);
+    const requiredQuestionCount = getRequiredQuestionCount(topic);
 
     console.log("Questions found:", questions.length);
 
-    if (!questions || questions.length === 0) {
+    if (!questions || questions.length < requiredQuestionCount) {
       return res.status(400).json({
-        message: "No questions available for this topic",
+        message: `At least ${requiredQuestionCount} questions are required for this topic`,
       });
     }
 
@@ -41,6 +82,7 @@ exports.startInterview = async (req, res) => {
     res.status(200).json({
       message: "Interview started",
       sessionId: session._id,
+      totalQuestions: session.questions.length,
     });
   } catch (err) {
     console.error("START INTERVIEW ERROR:", err);
@@ -57,7 +99,7 @@ exports.getCurrentQuestion = async (req, res) => {
   try {
     console.log("Fetching question for session:", req.params.id);
 
-    const session = await InterviewSession.findById(req.params.id).populate("questions");
+    const session = await findUserSession(req.params.id, req.user.id);
 
     if (!session) {
       return res.status(404).json({ message: "Session not found" });
@@ -84,12 +126,17 @@ exports.getCurrentQuestion = async (req, res) => {
     console.log("Question loaded:", question._id, question.topic, question.difficulty);
 
     res.status(200).json({
+      totalQuestions: session.questions.length,
       question: {
         _id: question._id,
         title: question.title,
         description: question.description || "",
         topic: question.topic,
         difficulty: question.difficulty,
+        type: question.type || "theory",
+        examples: question.examples || [],
+        constraints: question.constraints || [],
+        expectedComplexity: question.expectedComplexity || "",
       },
     });
   } catch (err) {
@@ -110,7 +157,7 @@ exports.submitAnswer = async (req, res) => {
       return res.status(400).json({ message: "Answer is required" });
     }
 
-    const session = await InterviewSession.findById(req.params.id).populate("questions");
+    const session = await findUserSession(req.params.id, req.user.id);
 
     if (!session) {
       return res.status(404).json({ message: "Session not found" });
@@ -123,7 +170,10 @@ exports.submitAnswer = async (req, res) => {
     }
 
     const question = session.questions[index];
-    const aiResult = await evaluateAnswer(question.title, answer);
+    const aiResult = await evaluateAnswer(question.title, answer, {
+      topic: question.topic,
+      type: question.type || "theory",
+    });
 
     session.answers.push({
       questionId: question._id,
@@ -131,6 +181,10 @@ exports.submitAnswer = async (req, res) => {
       userAnswer: answer,
       score: aiResult.score,
       feedback: aiResult.feedback,
+      rubricType: aiResult.rubricType,
+      rubric: aiResult.rubric,
+      strengths: aiResult.strengths,
+      improvements: aiResult.improvements,
     });
 
     session.score += aiResult.score;
@@ -142,6 +196,8 @@ exports.submitAnswer = async (req, res) => {
       message: "Answer submitted",
       score: aiResult.score,
       feedback: aiResult.feedback,
+      rubricType: aiResult.rubricType,
+      rubric: aiResult.rubric,
       nextQuestionIndex: session.currentQuestionIndex,
     });
   } catch (err) {
@@ -153,8 +209,7 @@ exports.submitAnswer = async (req, res) => {
 // 4. END INTERVIEW
 exports.endInterview = async (req, res) => {
   try {
-    const session = await InterviewSession.findById(req.params.id)
-      .populate("questions");
+    const session = await findUserSession(req.params.id, req.user.id);
 
     if (!session) {
       return res.status(404).json({ message: "Session not found" });

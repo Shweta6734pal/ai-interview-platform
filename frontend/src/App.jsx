@@ -454,7 +454,7 @@ const Home = () => {
 
                 <div className="showcase-stats" style={styles.statRow}>
                   <div style={styles.statCard}>
-                    <p style={styles.statNumber}>5</p>
+                    <p style={styles.statNumber}>3-5</p>
                     <p style={styles.statLabel}>Questions per round</p>
                   </div>
                   <div style={styles.statCard}>
@@ -476,14 +476,14 @@ const Home = () => {
         <div style={styles.sectionHeader}>
           <h2 style={styles.sectionTitle}>Why PrepPilot AI feels stronger</h2>
           <p style={styles.sectionText}>
-            This isn’t just a form-based interview app. The goal is to make practice
+            This is not just a form-based interview app. The goal is to make practice
             feel serious, measurable, and actually useful for placement preparation.
           </p>
         </div>
 
         <div className="feature-grid" style={styles.featureGrid}>
           <div style={styles.featureCard}>
-            <div style={styles.featureIcon}>🎯</div>
+            <div style={styles.featureIcon}>DSA</div>
             <h3 style={styles.featureTitle}>Topic-Focused Practice</h3>
             <p style={styles.featureText}>
               Choose a subject and enter a focused round instead of jumping through a random generic quiz.
@@ -491,7 +491,7 @@ const Home = () => {
           </div>
 
           <div style={styles.featureCard}>
-            <div style={styles.featureIcon}>⚡</div>
+            <div style={styles.featureIcon}>AI</div>
             <h3 style={styles.featureTitle}>Immediate Feedback Loop</h3>
             <p style={styles.featureText}>
               Submit answers and quickly understand what was strong, what was missing, and how to improve.
@@ -499,7 +499,7 @@ const Home = () => {
           </div>
 
           <div style={styles.featureCard}>
-            <div style={styles.featureIcon}>📈</div>
+            <div style={styles.featureIcon}>%</div>
             <h3 style={styles.featureTitle}>Track Real Progress</h3>
             <p style={styles.featureText}>
               Use your dashboard to see repeated weaknesses, recent attempt quality, and progress over time.
@@ -507,7 +507,7 @@ const Home = () => {
           </div>
 
           <div style={styles.featureCard}>
-            <div style={styles.featureIcon}>🧠</div>
+            <div style={styles.featureIcon}>Q</div>
             <h3 style={styles.featureTitle}>Interview-Style Thinking</h3>
             <p style={styles.featureText}>
               Practice explaining concepts clearly, not just selecting answers like in a multiple-choice test.
@@ -515,7 +515,7 @@ const Home = () => {
           </div>
 
           <div style={styles.featureCard}>
-            <div style={styles.featureIcon}>⏱</div>
+            <div style={styles.featureIcon}>T</div>
             <h3 style={styles.featureTitle}>Pressure Simulation</h3>
             <p style={styles.featureText}>
               Timed interview rounds help build the habit of answering clearly under pressure.
@@ -523,7 +523,7 @@ const Home = () => {
           </div>
 
           <div style={styles.featureCard}>
-            <div style={styles.featureIcon}>🚀</div>
+            <div style={styles.featureIcon}>GO</div>
             <h3 style={styles.featureTitle}>Placement-Oriented Design</h3>
             <p style={styles.featureText}>
               Every part of the product is aimed at helping students become more interview-ready, not just entertained.

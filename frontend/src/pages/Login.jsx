@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { loginUser } from "../services/api";
+import { loginUser } from "../services/Api";
 import { useAuth } from "../context/AuthContext";
 
 const styles = {
@@ -393,8 +393,8 @@ const Login = () => {
           </div>
 
           <div style={styles.quote}>
-            “Great preparation is not about memorizing answers. It is about learning
-            how to think clearly under pressure.”
+            "Great preparation is not about memorizing answers. It is about learning
+            how to think clearly under pressure."
           </div>
         </div>
 
@@ -462,7 +462,7 @@ const Login = () => {
             </form>
 
             <p style={styles.footer}>
-              Don’t have an account?{" "}
+              Don't have an account?{" "}
               <Link to="/register" style={styles.footerLink}>
                 Create one
               </Link>

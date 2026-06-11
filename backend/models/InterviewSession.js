@@ -10,6 +10,24 @@ const answerSchema = new mongoose.Schema({
   userAnswer: String,
   score: Number,
   feedback: String,
+  rubricType: {
+    type: String,
+    enum: ["theory", "coding"],
+    default: "theory",
+  },
+  rubric: {
+    correctness: Number,
+    depth: Number,
+    clarity: Number,
+    examples: Number,
+    completeness: Number,
+    algorithm: Number,
+    complexity: Number,
+    codeQuality: Number,
+    explanation: Number,
+  },
+  strengths: [String],
+  improvements: [String],
 });
 
 const interviewSessionSchema = new mongoose.Schema({
